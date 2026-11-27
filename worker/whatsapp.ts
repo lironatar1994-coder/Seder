@@ -57,7 +57,6 @@ import { timedDueWhere, untimedDueWhere } from '@/server/tasks/reminders';
 import { DailyCapReached, SendQueue } from './queue';
 import { Alerts } from './alerts';
 import { envFlag, envNumber, envText } from '@/lib/env';
-import { sendMail, appUrl } from '@/server/mail';
 
 const AUTH_DIR = process.env.WHATSAPP_AUTH_DIR ?? '/var/lib/seder/whatsapp-auth';
 const STATUS_FILE = process.env.WHATSAPP_STATUS_FILE ?? '/var/lib/seder/whatsapp-status.json';
@@ -101,21 +100,13 @@ const MAX_PER_HOUR = 30;
 const logger = pino({ level: 'silent' });
 const queue = new SendQueue({ dailyCap: DAILY_CAP });
 
-/** Where operational alerts go. Without it, they are logged and nothing else. */
+/** Account authorized to request a WhatsApp test message. */
 const ADMIN_EMAIL = envText(process.env.SEDER_ADMIN_EMAIL);
-/** How long the socket may be down before it stops being ordinary churn.
- *  It reconnects within seconds several times an hour; only a real outage
- *  should reach anybody's inbox. */
+/** How long the socket may be down before the worker logs an outage. */
 const OUTAGE_MINUTES = envNumber(process.env.WHATSAPP_OUTAGE_MINUTES, 10);
 
-const alerts = new Alerts(async ({ subject, text }) => {
+const alerts = new Alerts(async ({ subject }) => {
   console.log(`[whatsapp] ALERT ${subject}`);
-  if (!ADMIN_EMAIL) return;
-  await sendMail({
-    to: ADMIN_EMAIL,
-    subject,
-    text: `${text}\n\n${appUrl()}/app/settings/whatsapp`,
-  });
 });
 
 /** When the socket last went down, or null while it is up. */

@@ -851,6 +851,9 @@ the QR with the service phone (WhatsApp → Linked devices). Previous authentica
 are archived outside the release directory. Only `SEDER_ADMIN_EMAIL` can see pairing codes,
 request a new pairing or send a test to that account's saved, opted-in number.
 
+WhatsApp outages and recoveries appear in the worker logs, and Settings → WhatsApp
+shows the current connection status. The worker does not email connection alerts.
+
 Outbound message IDs and delivery/read receipts are persisted. **נשלחה** means WhatsApp
 accepted the send; **נמסרה** and **נקראה** require separate receipt evidence. An old send log
 alone cannot prove delivery. Reminder timing covers day-before leads, midnight boundaries
